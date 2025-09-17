@@ -2,10 +2,10 @@
 header("Content-Type: application/json");
 // Incluye las clases
 include 'config/Database.php';
-include 'models/ProductoModel.php';
-include 'models/TalleresModel.php';
-include 'controllers/ProductoController.php';
-include 'controllers/TalleresController.php'; // Asegúrate de que no haya errores de tipeo en el nombre del archivo
+include 'models/ClienteModel.php';
+include 'models/CamisetasModel.php';
+include 'controllers/ClienteController.php';
+include 'controllers/CamisetasController.php'; // Asegúrate de que no haya errores de tipeo en el nombre del archivo
 
 // Lee el URI y el método HTTP
 $method = $_SERVER['REQUEST_METHOD'];
@@ -19,35 +19,35 @@ $resource = isset($uri_segments[0]) ? strtolower($uri_segments[0]) : '';
 $id = isset($uri_segments[1]) ? (int)$uri_segments[1] : null;
 
 // Instancia los controladores
-$productoController = new ProductoController();
-$tallerController = new TalleresController();
+$clienteController = new ClienteController();
+$camisetasController = new CamisetasController();
 
 switch ($resource) {
-    case 'productos':
-        // Lógica para productos
+    case 'clientes':
+        // Lógica para Clientes
         switch ($method) {
             case 'GET':
                 if ($id) {
-                    $productoController->verProducto($id);
+                    $clienteController->verCliente($id);
                 } else {
-                    $productoController->obtenerProductos();
+                    $clienteController->obtenerCliente();
                 }
                 break;
             case 'POST':
                 $input = json_decode(file_get_contents('php://input'), true);
-                $productoController->crearProducto($input);
+                $clienteController->crearCliente($input);
                 break;
             case 'PUT':
                 $input = json_decode(file_get_contents('php://input'), true);
                 if ($id) {
-                    $productoController->actualizarProducto($id, $input);
+                    $clienteController->actualizarCliente($id, $input);
                 } else {
                     jsonResponse(['error' => 'ID requerido para actualizar'], 400);
                 }
                 break;
             case 'DELETE':
                 if ($id) {
-                    $productoController->eliminarProducto($id);
+                    $clienteController->eliminarCliente($id);
                 } else {
                     jsonResponse(['error' => 'ID requerido para eliminar'], 400);
                 }
@@ -55,31 +55,40 @@ switch ($resource) {
         }
         break;
 
-    case 'talleres':
-        // Lógica para talleres
+    case 'camisetas':
+        // Lógica para camisetaes
         switch ($method) {
             case 'GET':
-                if ($id) {
-                    $tallerController->verTaller($id);
-                } else {
-                    $tallerController->obtenerTalleres();
-                }
+                // Verifica si la ruta es para obtener el precio final
+                if (isset($uri_segments[1]) && $uri_segments[1] === 'precio-final' && isset($uri_segments[2])&& isset($uri_segments[3])) {
+                $camisetaId = (int)$uri_segments[2];
+                $clienteId = (int)$uri_segments[3];
+                $camisetasController->obtenerPrecioFinal($camisetaId, $clienteId);
+
+            } else if (isset($uri_segments[1])) {
+                // Si hay un id -> ver una camiseta específica
+                $camisetasController->verCamiseta((int)$uri_segments[1]);
+            } else {
+                // Si no hay id -> listar todas
+                $camisetasController->obtenerCamiseta();
+            }
+
                 break;
             case 'POST':
                 $input = json_decode(file_get_contents('php://input'), true);
-                $tallerController->crearTaller($input);
+                $camisetasController->crearcamiseta($input);
                 break;
             case 'PUT':
                 $input = json_decode(file_get_contents('php://input'), true);
                 if ($id) {
-                    $tallerController->actualizarTaller($id, $input);
+                    $camisetasController->actualizarcamiseta($id, $input);
                 } else {
                     jsonResponse(['error' => 'ID requerido para actualizar'], 400);
                 }
                 break;
             case 'DELETE':
                 if ($id) {
-                    $tallerController->eliminarTaller($id);
+                    $camisetasController->eliminarcamiseta($id);
                 } else {
                     jsonResponse(['error' => 'ID requerido para eliminar'], 400);
                 }

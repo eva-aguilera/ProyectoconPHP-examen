@@ -1,87 +1,47 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "API de Tejelanas Vivi",
+    "title": "API de Camisetas y Clientes",
     "version": "1.0.0",
-    "description": "API REST para la gestión de productos y talleres del emprendimiento Tejelanas Vivi."
+    "description": "API REST para la gestión de camisetas deportivas y clientes."
   },
   "servers": [
     {
       "url": "http://localhost/restapi",
-      "description": "Servidor de desarrollo"
+      "description": "Servidor de desarrollo local"
     }
   ],
   "paths": {
-    "/productos": {
+    "/camisetas": {
       "get": {
-        "summary": "Obtener todos los productos",
-        "description": "Retorna una lista de todos los productos disponibles en la tienda.",
+        "summary": "Obtener todas las camisetas",
+        "description": "Retorna una lista de todas las camisetas disponibles en la tienda.",
         "responses": {
           "200": {
             "description": "Operación exitosa.",
-            "headers": {
-              "X-RateLimit-Limit": {
-                "schema": {
-                  "type": "integer",
-                  "description": "El límite de peticiones por hora."
-                },
-                "example": 100
-              },
-              "X-RateLimit-Remaining": {
-                "schema": {
-                  "type": "integer",
-                  "description": "El número de peticiones restantes en la hora actual."
-                },
-                "example": 95
-              },
-              "X-RateLimit-Reset": {
-                "schema": {
-                  "type": "integer",
-                  "description": "El timestamp Unix en el que el límite de peticiones se reiniciará."
-                },
-                "example": 1653571200
-              },
-              "Cache-Control": {
-                "schema": {
-                  "type": "string",
-                  "description": "Directivas de control de caché."
-                },
-                "example": "public, max-age=3600"
-              },
-              "ETag": {
-                "schema": {
-                  "type": "string",
-                  "description": "Etiqueta de entidad para la validación de caché."
-                },
-                "example": "W/\"abcdef12345\""
-              }
-            },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Producto"
+                    "$ref": "#/components/schemas/Camiseta"
                   }
                 },
                 "examples": {
-                  "list_of_products": {
+                  "lista_de_camisetas": {
                     "value": [
                       {
-                        "id": 6,
-                        "nombre": "Ovillo de Lana de Alpaca",
-                        "descripcion": "Lana suave y natural de alta calidad, ideal para prendas de invierno.",
-                        "precio": 5500,
-                        "stock": 25,
-                        "categoria": "Lanas Natural"
-                      },
-                      {
                         "id": 1,
-                        "nombre": "Lana de bebe",
-                        "descripcion": "Lana 100% merino, súper suave y perfecta para prendas de bebé.",
-                        "precio": 5000,
-                        "categoria": "lanas suaves",
-                        "stock": 45
+                        "titulo": "Camiseta Titular 2024 Femenina",
+                        "club": "Universidad de Chile",
+                        "pais": "Chile",
+                        "tipo": "Femenino Local",
+                        "color": "Azul y Rojo",
+                        "precio": 35990,
+                        "detalles": "Edición especial del campeonato femenino.",
+                        "codigo_producto": "UCH2024FL",
+                        "precio_oferta": null,
+                        "tallas_disponibles": ["S", "M", "L"]
                       }
                     ]
                   }
@@ -90,193 +50,150 @@
             }
           },
           "500": {
-            "description": "Error interno del servidor.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "mensaje": "No se pudo conectar a la base de datos."
-                }
-              }
-            }
+            "$ref": "#/components/responses/ServerError"
           }
         }
       },
       "post": {
-        "summary": "Crear un nuevo producto",
-        "description": "Agrega un nuevo producto a la tienda.",
+        "summary": "Crear una nueva camiseta",
+        "description": "Agrega una nueva camiseta al inventario. El campo `tallas_disponibles` debe ser un array con los nombres de las tallas existentes.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Producto"
+                "type": "object",
+                "properties": {
+                  "titulo": { "type": "string" },
+                  "club": { "type": "string" },
+                  "pais": { "type": "string" },
+                  "tipo": { "type": "string" },
+                  "color": { "type": "string" },
+                  "precio": { "type": "number", "format": "float" },
+                  "detalles": { "type": "string" },
+                  "codigo_producto": { "type": "string" },
+                  "precio_oferta": { "type": "number", "format": "float", "nullable": true },
+                  "tallas_disponibles": { "type": "array", "items": { "type": "string" } }
+                },
+                "required": ["titulo", "club", "pais", "tipo", "color", "precio", "detalles", "codigo_producto"]
               },
               "example": {
-                "nombre": "Kit de Tejedora Principiante",
-                "descripcion": "Kit completo con agujas, lanas y patrones para empezar a tejer.",
-                "precio": 25000,
-                "categoria": "Kits",
-                "stock": 10
+                "titulo": "Camiseta Local 2025",
+                "club": "Selección Chilena",
+                "pais": "Chile",
+                "tipo": "Local",
+                "color": "Rojo",
+                "precio": 46000,
+                "detalles": "Edición especial de las eliminatorias 2025.",
+                "codigo_producto": "SCL2025L",
+                "precio_oferta": 36000,
+                "tallas_disponibles": ["S", "M", "L", "XL"]
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Producto creado exitosamente.",
+            "description": "Camiseta creada exitosamente.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Producto"
+                  "$ref": "#/components/schemas/Camiseta"
                 },
-                "example": {
-                  "id": 7,
-                  "nombre": "Kit de Tejedora Principiante",
-                  "descripcion": "Kit completo con agujas, lanas y patrones para empezar a tejer.",
-                  "precio": 25000,
-                  "categoria": "Kits",
-                  "stock": 10
+                "examples": {
+                  "camiseta_creada": {
+                    "value": {
+                      "id": 12,
+                      "titulo": "Camiseta Local 2025",
+                      "club": "Selección Chilena",
+                      "pais": "Chile",
+                      "tipo": "Local",
+                      "color": "Rojo",
+                      "precio": 46000,
+                      "detalles": "Edición especial de las eliminatorias 2025.",
+                      "codigo_producto": "SCL2025L",
+                      "precio_oferta": 36000,
+                      "tallas_disponibles": ["S", "M", "L", "XL"]
+                    }
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Solicitud inválida, faltan campos requeridos.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "mensaje": "Faltan campos requeridos para ingresar un nuevo producto"
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidRequest"
           },
           "500": {
-            "description": "Error interno del servidor.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "mensaje": "Error al ingresar el producto"
-                }
-              }
-            }
+            "$ref": "#/components/responses/ServerError"
           }
-        },
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ]
+        }
       }
     },
-    "/productos/{id}": {
+    "/camisetas/{id}": {
       "get": {
-        "summary": "Obtiene un Producto por su ID.",
-        "description": "Retorna los detalles de un producto específico.",
+        "summary": "Obtener una camiseta por su ID",
+        "description": "Retorna los detalles de una camiseta específica, incluyendo las tallas disponibles.",
         "parameters": [
           {
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "ID del Producto a obtener.",
+            "description": "ID de la camiseta a obtener.",
             "schema": {
               "type": "integer"
             },
-            "example": 6
+            "example": 12
           }
         ],
         "responses": {
           "200": {
-            "description": "Producto encontrado.",
-            "headers": {
-              "X-RateLimit-Limit": {
-                "schema": {
-                  "type": "integer",
-                  "description": "El límite de peticiones por hora."
-                },
-                "example": 100
-              },
-              "X-RateLimit-Remaining": {
-                "schema": {
-                  "type": "integer",
-                  "description": "El número de peticiones restantes en la hora actual."
-                },
-                "example": 95
-              },
-              "X-RateLimit-Reset": {
-                "schema": {
-                  "type": "integer",
-                  "description": "El timestamp Unix en el que el límite de peticiones se reiniciará."
-                },
-                "example": 1653571200
-              },
-              "Cache-Control": {
-                "schema": {
-                  "type": "string",
-                  "description": "Directivas de control de caché."
-                },
-                "example": "public, max-age=3600"
-              },
-              "ETag": {
-                "schema": {
-                  "type": "string",
-                  "description": "Etiqueta de entidad para la validación de caché."
-                },
-                "example": "W/\"abcdef12345\""
-              }
-            },
+            "description": "Camiseta encontrada.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Producto"
+                  "$ref": "#/components/schemas/Camiseta"
                 },
-                "example": {
-                  "id": 6,
-                  "nombre": "Ovillo de Lana de Alpaca",
-                  "descripcion": "Lana suave y natural de alta calidad, ideal para prendas de invierno.",
-                  "precio": 5500,
-                  "stock": 25,
-                  "categoria": "Lanas Natural"
+                "examples": {
+                  "camiseta_encontrada": {
+                    "value": {
+                      "id": 12,
+                      "titulo": "Camiseta Local 2025",
+                      "club": "Selección Chilena",
+                      "pais": "Chile",
+                      "tipo": "Local",
+                      "color": "Rojo",
+                      "precio": 46000,
+                      "detalles": "Edición especial de las eliminatorias 2025.",
+                      "codigo_producto": "SCL2025L",
+                      "precio_oferta": 36000,
+                      "tallas_disponibles": ["S", "M", "L", "XL"]
+                    }
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Producto no encontrado.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "mensaje": "Producto no encontrado."
-                }
-              }
-            }
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
           }
         }
       },
       "put": {
-        "summary": "Actualiza un producto por su ID.",
-        "description": "Actualiza la información completa de un producto existente.",
+        "summary": "Actualizar una camiseta por su ID",
+        "description": "Actualiza la información completa de una camiseta existente. **Nota:** el campo `tallas_disponibles` es opcional, si no se envía, las tallas existentes no se modificarán.",
         "parameters": [
           {
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "ID del Producto a actualizar.",
+            "description": "ID de la camiseta a actualizar.",
             "schema": {
               "type": "integer"
             },
-            "example": 6
+            "example": 12
           }
         ],
         "requestBody": {
@@ -284,276 +201,236 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Producto"
+                "$ref": "#/components/schemas/Camiseta"
               },
-              "example": {
-                "nombre": "Ovillo de Lana de Alpaca XL",
-                "descripcion": "Lana suave y natural de alta calidad, ovillo de 100gr ideal para prendas de invierno.",
-                "precio": 6000,
-                "categoria": "Lanas Natural",
-                "stock": 20
+              "examples": {
+                "camiseta_actualizada": {
+                  "value": {
+                    "titulo": "Camiseta Local 2025 (Actualizada)",
+                    "club": "Selección Chilena",
+                    "pais": "Chile",
+                    "tipo": "Local",
+                    "color": "Rojo y Blanco",
+                    "precio": 46000,
+                    "detalles": "Edición especial de las eliminatorias 2025.",
+                    "codigo_producto": "SCL2025L-V2",
+                    "precio_oferta": 36000,
+                    "tallas_disponibles": ["M", "L", "XL"]
+                  }
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Producto actualizado exitosamente.",
+            "description": "Camiseta actualizada exitosamente.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Producto"
-                },
-                "example": {
-                  "id": 6,
-                  "nombre": "Ovillo de Lana de Alpaca XL",
-                  "descripcion": "Lana suave y natural de alta calidad, ovillo de 100gr ideal para prendas de invierno.",
-                  "precio": 6000,
-                  "categoria": "Lanas Natural",
-                  "stock": 20
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Producto no encontrado o sin cambios.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "mensaje": "Producto no encontrado."
+                  "$ref": "#/components/schemas/Camiseta"
                 }
               }
             }
           },
           "400": {
-            "description": "Solicitud inválida (ej. datos incorrectos).",
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "404": {
+            "description": "Camiseta no encontrada o sin cambios.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
                 "example": {
-                  "mensaje": "Faltan campos requeridos para actualizar el producto."
+                  "error": "producto no encontrada o sin cambios"
                 }
               }
             }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
           }
-        },
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ]
+        }
       },
       "delete": {
-        "summary": "Elimina un producto por su ID.",
-        "description": "Elimina un producto de la base de datos de forma permanente.",
+        "summary": "Eliminar una camiseta por su ID",
+        "description": "Elimina una camiseta del inventario de forma permanente.",
         "parameters": [
           {
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "ID del Producto a eliminar.",
+            "description": "ID de la camiseta a eliminar.",
             "schema": {
               "type": "integer"
             },
-            "example": 6
+            "example": 12
           }
         ],
         "responses": {
           "204": {
-            "description": "Producto eliminado exitosamente. (Sin contenido)."
+            "description": "Camiseta eliminada exitosamente. (Sin contenido)"
           },
           "404": {
-            "description": "Producto no encontrado.",
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/camisetas/precio-final/{id}/{cliente_id}": {
+      "get": {
+        "summary": "Obtener el precio final de una camiseta para un cliente",
+        "description": "Calcula el precio final de una camiseta específica aplicando descuentos según la categoría del cliente (VIP).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "ID de la camiseta.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "in": "path",
+            "name": "cliente_id",
+            "required": true,
+            "description": "ID del cliente.",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Precio final calculado exitosamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrecioFinal"
+                },
+                "examples": {
+                  "precio_final_con_descuento": {
+                    "value": {
+                      "id": 7,
+                      "titulo": "Nueva camiseta titular",
+                      "club": "Universidad de Chile",
+                      "pais": "Chile",
+                      "tipo": "Local",
+                      "color": "Azul y Rojo",
+                      "precio": 35.99,
+                      "detalles": "Edición especial del campeonato.",
+                      "codigo_producto": "UCH2024FL-V2",
+                      "precio_final": 32.39
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Camiseta o cliente no encontrados.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
                 "example": {
-                  "mensaje": "Producto con ID 99 no encontrado."
+                  "error": "Camiseta o cliente no encontrados"
                 }
               }
             }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
           }
-        },
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ]
+        }
       }
     },
-    "/talleres": {
+    "/clientes": {
       "get": {
-        "summary": "Obtener todos los talleres",
-        "description": "Retorna una lista de todos los talleres disponibles.",
+        "summary": "Obtener todos los clientes",
+        "description": "Retorna una lista de todos los clientes registrados.",
         "responses": {
           "200": {
             "description": "Operación exitosa.",
-            "headers": {
-              "X-RateLimit-Limit": {
-                "schema": {
-                  "type": "integer",
-                  "description": "El límite de peticiones por hora."
-                },
-                "example": 100
-              },
-              "X-RateLimit-Remaining": {
-                "schema": {
-                  "type": "integer",
-                  "description": "El número de peticiones restantes en la hora actual."
-                },
-                "example": 95
-              },
-              "X-RateLimit-Reset": {
-                "schema": {
-                  "type": "integer",
-                  "description": "El timestamp Unix en el que el límite de peticiones se reiniciará."
-                },
-                "example": 1653571200
-              },
-              "Cache-Control": {
-                "schema": {
-                  "type": "string",
-                  "description": "Directivas de control de caché."
-                },
-                "example": "public, max-age=3600"
-              },
-              "ETag": {
-                "schema": {
-                  "type": "string",
-                  "description": "Etiqueta de entidad para la validación de caché."
-                },
-                "example": "W/\"abcdef12345\""
-              }
-            },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Taller"
+                    "$ref": "#/components/schemas/Cliente"
                   }
                 },
                 "examples": {
-                  "list_of_workshops": {
+                  "lista_de_clientes": {
                     "value": [
                       {
                         "id": 1,
-                        "nombre": "Taller de Amigurumis Nivel Básico",
-                        "descripcion": "Aprende a tejer lindos muñecos de lana. Incluye materiales.",
-                        "precio": 30000,
-                        "cupos_disponibles": 5,
-                        "fecha": "2025-10-25",
-                        "duracion": 3
-                      },
-                      {
-                        "id": 2,
-                        "nombre": "Tejido con Telar Decorativo",
-                        "descripcion": "Taller para crear tapices decorativos con telar. No requiere experiencia previa.",
-                        "precio": 35000,
-                        "cupos_disponibles": 8,
-                        "fecha": "2025-11-10",
-                        "duracion": 4
+                        "nombre": "Juan Pérez",
+                        "correo_electronico": "juan.perez@example.com",
+                        "tipo_cliente": "VIP"
                       }
                     ]
                   }
                 }
               }
             }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
           }
         }
       },
       "post": {
-        "summary": "Crea un nuevo taller",
-        "description": "Registra un nuevo taller en la base de datos.",
+        "summary": "Crear un nuevo cliente",
+        "description": "Registra un nuevo cliente en la base de datos.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Taller"
+                "$ref": "#/components/schemas/Cliente"
               },
               "example": {
-                "nombre": "Taller de Telar Decorativo",
-                "descripcion": "Aprende la técnica de telar para crear piezas de decoración de pared.",
-                "precio": 35000,
-                "cupos_disponibles": 10,
-                "fecha": "2025-12-05",
-                "duracion": 4
+                "nombre": "Ana Gómez",
+                "correo_electronico": "ana.gomez@example.com",
+                "tipo_cliente": "Normal"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Taller creado exitosamente.",
+            "description": "Cliente creado exitosamente.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Taller"
-                },
-                "example": {
-                  "id": 3,
-                  "nombre": "Taller de Telar Decorativo",
-                  "descripcion": "Aprende la técnica de telar para crear piezas de decoración de pared.",
-                  "precio": 35000,
-                  "cupos_disponibles": 10,
-                  "fecha": "2025-12-05",
-                  "duracion": 4
+                  "$ref": "#/components/schemas/Cliente"
                 }
               }
             }
           },
           "400": {
-            "description": "Solicitud inválida, faltan campos requeridos.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "mensaje": "Faltan campos requeridos para crear un nuevo taller."
-                }
-              }
-            }
+            "$ref": "#/components/responses/InvalidRequest"
           },
           "500": {
-            "description": "Error interno del servidor.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "mensaje": "Error al crear el taller"
-                }
-              }
-            }
+            "$ref": "#/components/responses/ServerError"
           }
-        },
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ]
+        }
       }
     },
-    "/talleres/{id}": {
+    "/clientes/{id}": {
       "get": {
-        "summary": "Obtiene un Taller por su ID.",
-        "description": "Retorna los detalles de un taller específico.",
+        "summary": "Obtener un cliente por su ID",
+        "description": "Retorna los detalles de un cliente específico.",
         "parameters": [
           {
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "ID del Taller a obtener.",
+            "description": "ID del cliente a obtener.",
             "schema": {
               "type": "integer"
             },
@@ -562,85 +439,42 @@
         ],
         "responses": {
           "200": {
-            "description": "Taller encontrado.",
-            "headers": {
-              "X-RateLimit-Limit": {
-                "schema": {
-                  "type": "integer",
-                  "description": "El límite de peticiones por hora."
-                },
-                "example": 100
-              },
-              "X-RateLimit-Remaining": {
-                "schema": {
-                  "type": "integer",
-                  "description": "El número de peticiones restantes en la hora actual."
-                },
-                "example": 95
-              },
-              "X-RateLimit-Reset": {
-                "schema": {
-                  "type": "integer",
-                  "description": "El timestamp Unix en el que el límite de peticiones se reiniciará."
-                },
-                "example": 1653571200
-              },
-              "Cache-Control": {
-                "schema": {
-                  "type": "string",
-                  "description": "Directivas de control de caché."
-                },
-                "example": "public, max-age=3600"
-              },
-              "ETag": {
-                "schema": {
-                  "type": "string",
-                  "description": "Etiqueta de entidad para la validación de caché."
-                },
-                "example": "W/\"abcdef12345\""
-              }
-            },
+            "description": "Cliente encontrado.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Taller"
-                },
-                "example": {
-                  "id": 1,
-                  "nombre": "Taller de Amigurumis Nivel Básico",
-                  "descripcion": "Aprende a tejer lindos muñecos de lana. Incluye materiales.",
-                  "precio": 30000,
-                  "cupos_disponibles": 5,
-                  "fecha": "2025-10-25",
-                  "duracion": 3
+                  "$ref": "#/components/schemas/Cliente"
                 }
               }
             }
           },
           "404": {
-            "description": "Taller no encontrado.",
+            "description": "Cliente no encontrado.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
                 "example": {
-                  "mensaje": "Taller no encontrado."
+                  "mensaje": "Cliente no encontrado."
                 }
               }
             }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
           }
         }
       },
       "put": {
-        "summary": "Actualiza un taller por su ID",
-        "description": "Actualiza la información de un taller existente.",
+        "summary": "Actualizar un cliente por su ID",
+        "description": "Actualiza la información de un cliente existente.",
         "parameters": [
           {
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "El ID único del taller a actualizar.",
+            "description": "ID del cliente a actualizar.",
             "schema": {
               "type": "integer"
             },
@@ -652,81 +486,57 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Taller"
+                "$ref": "#/components/schemas/Cliente"
               },
               "example": {
-                "nombre": "Taller de Amigurumis Nivel Intermedio",
-                "descripcion": "Perfecciona tus técnicas de amigurumi, creando figuras más complejas.",
-                "precio": 32000,
-                "cupos_disponibles": 4,
-                "fecha": "2025-10-25",
-                "duracion": 4
+                "nombre": "Juan Pérez (Actualizado)",
+                "correo_electronico": "juan.perez.new@example.com",
+                "tipo_cliente": "VIP"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Taller actualizado exitosamente.",
+            "description": "Cliente actualizado exitosamente.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Taller"
-                },
-                "example": {
-                  "id": 1,
-                  "nombre": "Taller de Amigurumis Nivel Intermedio",
-                  "descripcion": "Perfecciona tus técnicas de amigurumi, creando figuras más complejas.",
-                  "precio": 32000,
-                  "cupos_disponibles": 4,
-                  "fecha": "2025-10-25",
-                  "duracion": 4
+                  "$ref": "#/components/schemas/Cliente"
                 }
               }
             }
           },
           "400": {
-            "description": "Faltan campos requeridos en la solicitud o los datos son inválidos.",
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "404": {
+            "description": "Cliente no encontrado o sin cambios.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
                 "example": {
-                  "error": "Faltan campos requeridos para actualizar el taller."
+                  "mensaje": "Cliente no encontrado o sin cambios"
                 }
               }
             }
           },
-          "404": {
-            "description": "Taller no encontrado.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "mensaje": "Taller no encontrado o sin cambios"
-                }
-              }
-            }
+          "500": {
+            "$ref": "#/components/responses/ServerError"
           }
-        },
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ]
+        }
       },
       "delete": {
-        "summary": "Elimina un taller por su ID",
-        "description": "Elimina un taller de la base de datos.",
+        "summary": "Eliminar un cliente por su ID",
+        "description": "Elimina un cliente de la base de datos.",
         "parameters": [
           {
             "in": "path",
             "name": "id",
             "required": true,
-            "description": "El ID único del taller a eliminar.",
+            "description": "ID del cliente a eliminar.",
             "schema": {
               "type": "integer"
             },
@@ -735,133 +545,138 @@
         ],
         "responses": {
           "204": {
-            "description": "Taller eliminado"
+            "description": "Cliente eliminado exitosamente. (Sin contenido)"
           },
           "404": {
-            "description": "Taller no encontrado.",
+            "description": "Cliente no encontrado.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
                 "example": {
-                  "mensaje": "Taller no encontrado."
+                  "mensaje": "Cliente no encontrado."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto. El cliente no puede ser eliminado porque tiene camisetas asociadas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "El cliente tiene camisetas asociadas y no puede ser eliminado."
                 }
               }
             }
           }
-        },
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ]
+        }
       }
     }
   },
   "components": {
-    "securitySchemes": {
-      "ApiKeyAuth": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "X-API-Key"
-      }
-    },
     "schemas": {
-      "Producto": {
+      "Camiseta": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "integer",
-            "description": "ID único del Producto.",
-            "readOnly": true
-          },
-          "nombre": {
-            "type": "string",
-            "description": "Nombre del Producto."
-          },
-          "descripcion": {
-            "type": "string",
-            "description": "Descripción del Producto."
-          },
-          "precio": {
-            "type": "number",
-            "format": "float",
-            "description": "Precio del producto en CLP"
-          },
-          "categoria": {
-            "type": "string",
-            "description": "Categoría del producto (ej: Lanas, Vellón)"
-          },
-          "stock": {
-            "type": "integer",
-            "description": "Cantidad de unidades en stock"
+          "id": { "type": "integer", "description": "ID único de la camiseta.", "readOnly": true },
+          "titulo": { "type": "string", "description": "Título de la camiseta." },
+          "club": { "type": "string", "description": "Club deportivo al que pertenece la camiseta." },
+          "pais": { "type": "string", "description": "País del club." },
+          "tipo": { "type": "string", "description": "Tipo de camiseta (ej: 'Local', 'Visitante', 'Femenino')." },
+          "color": { "type": "string", "description": "Color principal de la camiseta." },
+          "precio": { "type": "number", "format": "float", "description": "Precio regular de la camiseta en CLP." },
+          "detalles": { "type": "string", "description": "Detalles adicionales sobre la camiseta." },
+          "codigo_producto": { "type": "string", "description": "Código único del producto." },
+          "precio_oferta": { "type": "number", "format": "float", "description": "Precio de oferta, si aplica.", "nullable": true },
+          "tallas_disponibles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Lista de tallas disponibles (ej: ['S', 'M', 'L']).",
+            "nullable": true
           }
-        },
-        "required": [
-          "nombre",
-          "descripcion",
-          "precio",
-          "stock",
-          "categoria"
-         ]
+        }
       },
-      "Taller": {
+      "Cliente": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "integer",
-            "description": "ID único del Taller.",
-            "readOnly": true
-          },
-          "nombre": {
+          "id": { "type": "integer", "description": "ID único del cliente.", "readOnly": true },
+          "nombre": { "type": "string", "description": "Nombre completo del cliente." },
+          "correo_electronico": { "type": "string", "format": "email", "description": "Correo electrónico del cliente." },
+          "tipo_cliente": {
             "type": "string",
-            "description": "Nombre del Taller."
-          },
-          "descripcion": {
-            "type": "string",
-            "description": "Descripción detallada del Taller."
-          },
-          "precio": {
-            "type": "number",
-            "format": "float",
-            "description": "Precio del Taller en CLP."
-          },
-          "cupos_disponibles": {
-            "type": "integer",
-            "description": "Número de cupos disponibles."
-          },
-          "fecha": {
-            "type": "string",
-            "format": "date",
-            "description": "Fecha de realización del Taller."
-          },
-          "duracion": {
-            "type": "integer",
-            "description": "Duración del Taller en horas."
+            "description": "Categoría del cliente (ej: 'Normal', 'VIP').",
+            "enum": ["Normal", "VIP"]
           }
         },
-        "required": [
-          "nombre",
-          "descripcion",
-          "fecha",
-          "ubicacion",
-          "precio",
-          "cupo_maximo",
-          "imgen_url"
-        ]
+        "required": ["nombre", "correo_electronico", "tipo_cliente"]
+      },
+      "PrecioFinal": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "titulo": { "type": "string" },
+          "club": { "type": "string" },
+          "pais": { "type": "string" },
+          "tipo": { "type": "string" },
+          "color": { "type": "string" },
+          "precio": { "type": "number" },
+          "detalles": { "type": "string" },
+          "codigo_producto": { "type": "string" },
+          "precio_final": { "type": "number", "description": "El precio final después de aplicar descuentos." }
+        }
       },
       "Error": {
         "type": "object",
         "properties": {
-          "mensaje": {
-            "type": "string",
-            "description": "Mensaje de error."
+          "mensaje": { "type": "string", "description": "Mensaje de error." }
+        }
+      }
+    },
+    "responses": {
+      "NotFound": {
+        "description": "Recurso no encontrado.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "mensaje": "El recurso solicitado no fue encontrado."
+            }
           }
-        },
-        "required": [
-          "mensaje"
-        ]
+        }
+      },
+      "InvalidRequest": {
+        "description": "Solicitud inválida, faltan campos o los datos son incorrectos.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "mensaje": "Faltan campos requeridos en la solicitud."
+            }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Error interno del servidor.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "mensaje": "Error interno del servidor al procesar la solicitud."
+            }
+          }
+        }
       }
     }
   }
